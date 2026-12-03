@@ -1,0 +1,98 @@
+name: Build React SSG & Deploy to Hostinger via FTP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: 🚀 Build React SSG & Deploy to Hostinger
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🏗️ Build React SSG (Static Export)
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || '' }}
+          NEXT_PUBLIC_WEBHOOK_URL: ${{ secrets.NEXT_PUBLIC_WEBHOOK_URL || vars.NEXT_PUBLIC_WEBHOOK_URL || '' }}
+          NEXT_PUBLIC_REVENDAS_CSV_URL: ${{ secrets.NEXT_PUBLIC_REVENDAS_CSV_URL || vars.NEXT_PUBLIC_REVENDAS_CSV_URL || '' }}
+          NEXT_PUBLIC_PRIVACY_URL: ${{ vars.NEXT_PUBLIC_PRIVACY_URL || '' }}
+          NEXT_PUBLIC_GA4_ID: ${{ vars.NEXT_PUBLIC_GA4_ID || '' }}
+          NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID || '' }}
+        run: npm run build
+
+      - name: 🔍 Check Hostinger FTP Credentials
+        id: check_ftp
+        env:
+          FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
+        run: |
+          if [ -n "$FTP_HOST" ] && [ -n "$FTP_USER" ] && [ -n "$FTP_PASS" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Build SSG concluído! Adicione os segredos FTP_HOST, FTP_USER e FTP_PASS em Settings > Secrets and variables > Actions para ativar o deploy automático na Hostinger."
+          fi
+
+      - name: 🧹 Prepare Hostinger Subdomain Root
+        if: steps.check_ftp.outputs.configured == 'true'
+        env:
+          FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
+        run: |
+          python3 -c "
+          import ftplib
+          import os
+
+          host = os.environ['FTP_HOST']
+          user = os.environ['FTP_USER']
+          passwd = os.environ['FTP_PASS']
+
+          print(f'Connecting to {host}...')
+          ftp = ftplib.FTP(host)
+          ftp.login(user, passwd)
+          ftp.cwd('/')
+          items = ftp.nlst()
+
+          for target in ['default.php', 'default.html']:
+              if target in items or f'/{target}' in items:
+                  try:
+                      ftp.delete(target)
+                      print(f'Removed {target} successfully!')
+                  except Exception as e:
+                      print(f'Could not delete {target}:', e)
+
+          ftp.quit()
+          "
+
+      - name: 📂 Sync SSG ./out/ via FTP
+        if: steps.check_ftp.outputs.configured == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
+          protocol: ftp
+          port: 21
+          local-dir: ./out/
+          server-dir: ${{ secrets.FTP_REMOTE_DIR || secrets.FTP_DIR || '/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .DS_Store

@@ -1,0 +1,90 @@
+{
+  "_nota": "Lista de exemplo para validação do fluxo. Substitua pelas revendas oficiais da ação ou configure NEXT_PUBLIC_REVENDAS_CSV_URL com sua planilha Google Sheets publicada em CSV (colunas: nome, cidade, uf, whatsapp, mapa_url).",
+  "atualizado_em": "2026-12-03",
+  "revendas": [
+    {
+      "id": "rj-01",
+      "nome": "Revenda Oficial Jetink — Centro RJ",
+      "cidade": "Rio de Janeiro",
+      "uf": "RJ",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "rj-02",
+      "nome": "Sublima Rio Distribuidora",
+      "cidade": "Niterói",
+      "uf": "RJ",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "sp-01",
+      "nome": "Jetink Partner — Brás Sublimação",
+      "cidade": "São Paulo",
+      "uf": "SP",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "sp-02",
+      "nome": "C.O.R.E.S Suprimentos Campinas",
+      "cidade": "Campinas",
+      "uf": "SP",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "mg-01",
+      "nome": "Minas Sublimação & Tintas",
+      "cidade": "Belo Horizonte",
+      "uf": "MG",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "pr-01",
+      "nome": "Paraná Transfer & Sublimação",
+      "cidade": "Curitiba",
+      "uf": "PR",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "sc-01",
+      "nome": "Vale Sublimático Distribuidora",
+      "cidade": "Blumenau",
+      "uf": "SC",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "rs-01",
+      "nome": "Sul Cores Suprimentos",
+      "cidade": "Porto Alegre",
+      "uf": "RS",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "ba-01",
+      "nome": "Bahia Sublima Distribuidora",
+      "cidade": "Salvador",
+      "uf": "BA",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "pe-01",
+      "nome": "Nordeste Transfer & Tintas",
+      "cidade": "Recife",
+      "uf": "PE",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "go-01",
+      "nome": "Cerrado Sublimação",
+      "cidade": "Goiânia",
+      "uf": "GO",
+      "whatsapp": "(21) 99715-2353"
+    },
+    {
+      "id": "df-01",
+      "nome": "Capital Personalizados & Tintas",
+      "cidade": "Brasília",
+      "uf": "DF",
+      "whatsapp": "(21) 99715-2353"
+    }
+  ]
+}
