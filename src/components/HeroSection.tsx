@@ -79,15 +79,6 @@ export function HeroSection({ badgeText, onScrollToForm }: HeroSectionProps) {
                 height={540}
                 loading="eager"
               />
-              <div className="stage-overlay-tag">
-                <div className="cmyk-quad" aria-hidden="true">
-                  <span className="q-c" />
-                  <span className="q-m" />
-                  <span className="q-y" />
-                  <span className="q-k" />
-                </div>
-                <span>Kit CMYK + Necessaire + Aulas</span>
-              </div>
             </div>
 
             <div className="taissa-hero-wrap" aria-hidden="true">

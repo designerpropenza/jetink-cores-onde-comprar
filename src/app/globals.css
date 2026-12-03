@@ -595,33 +595,72 @@ a {
 }
 
 /* ================= DOBRA 2: O QUE VOCÊ LEVA ================= */
-.dobra2-main-grid {
+.benefits-grid-3 {
   display: grid;
-  grid-template-columns: 1.28fr 0.72fr;
-  gap: 2.25rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
   align-items: stretch;
-  margin-bottom: 3rem;
-}
-
-.cards-stack-col {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-  height: 100%;
+  margin-bottom: 2.75rem;
 }
 
 .feature-card {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.45rem 1.75rem;
+  padding: 1.35rem;
   position: relative;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   box-shadow: var(--shadow-card);
+}
+
+.benefit-card-v {
+  height: 100%;
+  justify-content: flex-start;
+  gap: 1.25rem;
+}
+
+.benefit-card-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #090e16;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.benefit-card-media .card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.benefit-card-media .card-photo.contain-photo {
+  object-fit: contain;
+  padding: 0.75rem;
+  background: #090e16;
+}
+
+.benefit-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0 0.25rem 0.25rem;
+}
+
+.cmyk-dots-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+
+.cmyk-dots-inline span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 .feature-card:hover {
@@ -635,51 +674,6 @@ a {
   background: linear-gradient(180deg, #121a28 0%, #0d1421 100%);
 }
 
-.card-badge {
-  position: absolute;
-  top: 0.95rem;
-  right: 1.25rem;
-  background: var(--cmyk-c);
-  color: #05080c;
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  padding: 0.22rem 0.65rem;
-  border-radius: var(--radius-pill);
-  z-index: 2;
-}
-
-.card-stacked-split {
-  display: grid;
-  grid-template-columns: 128px 1fr;
-  gap: 1.4rem;
-  align-items: center;
-  width: 100%;
-}
-
-.card-thumb-wrap {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: #090e16;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.card-thumb-wrap .card-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.card-thumb-wrap .card-photo.contain-photo {
-  object-fit: contain;
-  padding: 0.5rem;
-  background: #090e16;
-}
-
 .feature-card:hover .card-photo {
   transform: scale(1.03);
 }
@@ -689,12 +683,12 @@ a {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
 }
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.28rem;
+  font-size: 1.24rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: -0.01em;
@@ -1778,15 +1772,9 @@ select.form-control option {
     margin: 0 auto;
   }
 
-  .dobra2-main-grid {
+  .benefits-grid-3 {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
-  }
-
-  .shorts-sidebar-col {
-    max-width: 380px;
-    margin: 0 auto;
-    width: 100%;
+    gap: 1.25rem;
   }
 
   .steps-row {

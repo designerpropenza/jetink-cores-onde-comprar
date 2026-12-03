@@ -451,16 +451,20 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                   <h2 className="unlocked-title">
                     {searchResult?.kind === 'neighbors'
                       ? `Ainda não há revenda participante em ${searchResult.stateName}. Estas são as mais próximas de você:`
+                      : searchResult?.kind === 'none'
+                      ? `Ainda não há revenda participante em ${searchResult.stateName}.`
                       : `Pronto! Estas são as revendas participantes em ${
                           searchResult?.stateName ?? unlockedUf
                         }`}
                   </h2>
 
-                  <p className="unlocked-subtitle">
-                    Escolha a mais próxima de você e compre o kit de tintas Jetink completo —
-                    Cyan, Magenta, Yellow e Black. A necessaire e as aulas são da ação,
-                    exclusivas para compras em revenda participante.
-                  </p>
+                  {searchResult?.kind !== 'none' ? (
+                    <p className="unlocked-subtitle">
+                      Escolha a mais próxima de você e compre o kit de tintas Jetink completo —
+                      Cyan, Magenta, Yellow e Black. A necessaire e as aulas são da ação,
+                      exclusivas para compras em revenda participante.
+                    </p>
+                  ) : null}
                 </div>
 
                 {/* Link discreto: Trocar de estado */}

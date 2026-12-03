@@ -33,7 +33,7 @@ export function SiteHeader({ onScrollToForm }: SiteHeaderProps) {
             onScrollToForm();
           }}
         >
-          Ver revendas
+          Ver revendas participantes
         </a>
       </div>
     </header>

@@ -9,7 +9,6 @@ export function StepsSection({ onScrollToForm }: StepsSectionProps) {
     <section id="como-participar" className="screen-section steps-section">
       <div className="wrap">
         <div className="section-head text-center">
-          <div className="subkicker">CRITÉRIOS DA AÇÃO</div>
           <h2 className="section-title">Como participar: 3 passos</h2>
         </div>
 

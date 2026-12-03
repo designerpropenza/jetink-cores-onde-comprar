@@ -5,7 +5,7 @@ Landing page em **React SSG (Next.js `output: 'export'`)** construída com a mes
 ## Estrutura (4 Dobras)
 
 1. **Dobra 1 — Hero:** Selo dinâmico por região (`NECESSAIRE C.O.R.E.S JETINK` ou variação via `?regiao=sul` / `?uf=SP`), título, subtítulo, composição com a necessaire + 4 frascos CMYK + Taissa Ayala, CTA único (`Ver revendas participantes`) e microcopy.
-2. **Dobra 2 — O que você leva:** 3 cards visuais (Kit de tintas Jetink, Necessaire C.O.R.E.S Jetink, Aulas gravadas), vídeo demonstração em fachada leve (YouTube Shorts), frase de fechamento e CTA.
+2. **Dobra 2 — O que você leva:** 3 cards visuais em grade (Kit de tintas Jetink, Necessaire C.O.R.E.S Jetink, Aulas gravadas), frase de fechamento e CTA.
 3. **Dobra 3 — Como participar:** 3 passos numerados (01 Ciano, 02 Magenta, 03 Amarelo), aviso em destaque sobre revendas participantes e estoques, e CTA.
 4. **Dobra 4 — Formulário + Lista Bloqueada → Lista Liberada (no mesmo lugar):**
    - **Antes do envio:** Formulário com exatamente 4 campos (`Nome`, `E-mail`, `Telefone (WhatsApp, com DDD)` com máscara e `Estado` com os 27 estados) + checkbox LGPD + preview desfocado e bloqueado (nenhuma revenda real é renderizada no HTML antes do envio).
