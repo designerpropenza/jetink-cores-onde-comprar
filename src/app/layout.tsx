@@ -23,8 +23,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://acaonecessaire2027.jetink.com.br';
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://jetink.com.br'),
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: '/',
+  },
   title: 'Onde Comprar | Necessaire C.O.R.E.S Jetink',
   description:
     'Na compra do kit de tintas Jetink em uma revenda participante, você leva a Necessaire C.O.R.E.S Jetink e libera aulas gravadas. Veja as revendas do seu estado.',
@@ -37,6 +43,10 @@ export const metadata: Metadata = {
     'sublimação',
   ],
   authors: [{ name: 'Jetink Special Liquids' }],
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: [
       { url: '/assets/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -47,6 +57,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
+    url: SITE_URL,
     locale: 'pt_BR',
     siteName: 'Jetink Special Liquids',
     title: 'Comprou tinta Jetink, ganhou um produto novo pra vender',
@@ -58,6 +69,13 @@ export const metadata: Metadata = {
         alt: 'Necessaire C.O.R.E.S Jetink com os quatro frascos de tinta CMYK',
       },
     ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Comprou tinta Jetink, ganhou um produto novo pra vender',
+    description:
+      'Na compra do kit de tintas Jetink em uma revenda participante, você leva a Necessaire C.O.R.E.S Jetink e libera aulas gravadas.',
+    images: ['/assets/necessaire-cores-kit.png'],
   },
 };
 

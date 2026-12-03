@@ -27,7 +27,7 @@ export function SiteHeader({ onScrollToForm }: SiteHeaderProps) {
 
         <a
           href="#dobra-form"
-          className="btn btn-sm btn-ghost"
+          className="btn btn-sm btn-ghost header-cta-btn"
           onClick={(e) => {
             e.preventDefault();
             onScrollToForm();

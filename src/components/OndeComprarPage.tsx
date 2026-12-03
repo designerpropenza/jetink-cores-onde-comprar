@@ -25,6 +25,49 @@ export function OndeComprarPage() {
     }
   }, []);
 
+  // Animações progressivas de entrada nas dobras (GPU-composited + respeito a reduced-motion)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    if (elements.length === 0) return;
+
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => el.classList.add('is-revealed'));
+      return;
+    }
+
+    const viewportH = window.innerHeight;
+    const pending: HTMLElement[] = [];
+
+    elements.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < viewportH * 0.92) {
+        el.classList.add('is-revealed');
+      } else {
+        el.classList.add('reveal-ready');
+        pending.push(el);
+      }
+    });
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+    );
+
+    pending.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, []);
+
   const handleScrollToForm = useCallback(() => {
     const target = document.getElementById('dobra-form');
     if (target) {

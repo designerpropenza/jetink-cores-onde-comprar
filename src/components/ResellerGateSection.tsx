@@ -217,7 +217,7 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
             /* ================= ANTES DO ENVIO: FORMULÁRIO + PREVIEW DESFOCADO AO LADO ================= */
             <div className="gate-split-grid">
               {/* Coluna Esquerda: Formulário (exatamente 4 campos) */}
-              <div className="gate-form-col">
+              <div className="gate-form-col" data-reveal="left">
                 <div className="form-header">
                   <h2 className="form-main-title">
                     Descubra qual revenda participa da ação perto de você
@@ -401,7 +401,7 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
               </div>
 
               {/* Coluna Direita: Preview desfocado e bloqueado (nenhuma revenda real no DOM) */}
-              <div className="locked-preview-panel">
+              <div className="locked-preview-panel" data-reveal="right" data-delay="1">
                 <div className="locked-preview-header" aria-hidden="true">
                   <div className="ghost-line title" style={{ width: '58%', marginBottom: 0 }} />
                   <div className="ghost-line" style={{ width: '22%', marginBottom: 0 }} />

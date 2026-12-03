@@ -78,6 +78,8 @@ export function HeroSection({ badgeText, onScrollToForm }: HeroSectionProps) {
                 width={540}
                 height={540}
                 loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
 
@@ -89,6 +91,7 @@ export function HeroSection({ badgeText, onScrollToForm }: HeroSectionProps) {
                 width={465}
                 height={620}
                 loading="eager"
+                decoding="async"
               />
             </div>
           </div>

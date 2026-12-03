@@ -8,13 +8,13 @@ export function StepsSection({ onScrollToForm }: StepsSectionProps) {
   return (
     <section id="como-participar" className="screen-section steps-section">
       <div className="wrap">
-        <div className="section-head text-center">
+        <div className="section-head text-center" data-reveal="up">
           <h2 className="section-title">Como participar: 3 passos</h2>
         </div>
 
         <div className="steps-row">
           {/* Passo 1 */}
-          <article className="step-col" data-step="1">
+          <article className="step-col" data-step="1" data-reveal="up" data-delay="0">
             <div className="step-header">
               <div className="step-num-bubble">
                 <span className="num-text">01</span>
@@ -41,7 +41,7 @@ export function StepsSection({ onScrollToForm }: StepsSectionProps) {
           </div>
 
           {/* Passo 2 */}
-          <article className="step-col" data-step="2">
+          <article className="step-col" data-step="2" data-reveal="up" data-delay="1">
             <div className="step-header">
               <div className="step-num-bubble">
                 <span className="num-text">02</span>
@@ -69,7 +69,7 @@ export function StepsSection({ onScrollToForm }: StepsSectionProps) {
           </div>
 
           {/* Passo 3 */}
-          <article className="step-col" data-step="3">
+          <article className="step-col" data-step="3" data-reveal="up" data-delay="2">
             <div className="step-header">
               <div className="step-num-bubble">
                 <span className="num-text">03</span>
@@ -93,7 +93,7 @@ export function StepsSection({ onScrollToForm }: StepsSectionProps) {
         </div>
 
         {/* Aviso em destaque */}
-        <div className="alert-banner" role="note">
+        <div className="alert-banner" role="note" data-reveal="up" data-delay="1">
           <div className="alert-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />

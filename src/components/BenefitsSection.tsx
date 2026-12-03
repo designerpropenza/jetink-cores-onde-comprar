@@ -8,7 +8,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
   return (
     <section id="o-que-voce-leva" className="screen-section cards-section">
       <div className="wrap">
-        <div className="section-head text-center">
+        <div className="section-head text-center" data-reveal="up">
           <h2 className="section-title">
             Tinta para imprimir, produto para vender e aula para fazer acontecer
           </h2>
@@ -17,7 +17,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
         {/* 3 Cards Visuais Grandes (sem vídeo) */}
         <div className="benefits-grid-3">
           {/* Card 1: Kit de tintas Jetink */}
-          <article className="feature-card benefit-card-v">
+          <article className="feature-card benefit-card-v" data-reveal="up" data-delay="0">
             <div className="benefit-card-media">
               <img
                 src="/assets/tintas-jetink.png"
@@ -26,6 +26,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
                 width={320}
                 height={240}
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="benefit-card-body">
@@ -44,7 +45,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
           </article>
 
           {/* Card 2: Necessaire C.O.R.E.S Jetink */}
-          <article className="feature-card benefit-card-v highlight-card">
+          <article className="feature-card benefit-card-v highlight-card" data-reveal="up" data-delay="1">
             <div className="benefit-card-media">
               <img
                 src="/assets/necessaire-cores-vazia.png"
@@ -53,6 +54,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
                 width={320}
                 height={240}
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="benefit-card-body">
@@ -68,7 +70,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
           </article>
 
           {/* Card 3: Aulas gravadas */}
-          <article className="feature-card benefit-card-v">
+          <article className="feature-card benefit-card-v" data-reveal="up" data-delay="2">
             <div className="benefit-card-media">
               <img
                 src="/assets/aula-gravada.jpg"
@@ -77,6 +79,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
                 width={320}
                 height={240}
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="benefit-card-body">
@@ -92,7 +95,7 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
           </article>
         </div>
 
-        <div className="dobra2-bottom-block">
+        <div className="dobra2-bottom-block" data-reveal="up" data-delay="1">
           <div className="closing-banner">
             <p className="closing-phrase">
               Para quem já vende personalizados e para quem está começando agora: você vê o
