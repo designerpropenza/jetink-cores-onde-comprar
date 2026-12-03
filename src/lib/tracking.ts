@@ -25,7 +25,17 @@ export interface StoredUnlockState {
   unlockedAt: string;
 }
 
-const UNLOCK_STORAGE_KEY = 'jetink_onde_comprar_unlock_v1';
+const UNLOCK_STORAGE_KEY = 'jetink_onde_comprar_unlock_v2';
+
+export function clearStoredUnlock(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(UNLOCK_STORAGE_KEY);
+    window.localStorage.removeItem('jetink_onde_comprar_unlock_v1');
+  } catch {
+    // Ignora
+  }
+}
 
 export function readUtmParams(): UtmParams {
   if (typeof window === 'undefined') {

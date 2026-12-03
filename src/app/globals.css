@@ -1214,6 +1214,11 @@ select.form-control option {
   margin-bottom: 1.35rem;
 }
 
+.checkbox-group.checkbox-below-btn {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
 .checkbox-label {
   display: flex;
   align-items: flex-start;
