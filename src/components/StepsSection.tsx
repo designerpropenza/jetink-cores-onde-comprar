@@ -57,7 +57,7 @@ export function StepsSection({ onScrollToForm }: StepsSectionProps) {
             </div>
             <h3 className="step-title">Passo 2 — Compre o kit de tintas Jetink.</h3>
             <p className="step-desc">
-              Leve as quatro cores — Cyan, Magenta, Yellow e Black — em uma revenda
+              Compre as quatro cores — Cyan, Magenta, Yellow e Black — em uma revenda
               participante.
             </p>
           </article>
