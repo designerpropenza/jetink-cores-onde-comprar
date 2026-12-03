@@ -1,4 +1,4 @@
-import { getStateByUf } from '@/data/brazilStates';
+import { getStateByUf, getStateDistanceKm } from '@/data/brazilStates';
 
 export interface Reseller {
   id: string;
@@ -175,6 +175,7 @@ export function findResellersForState(
   const stateInfo = getStateByUf(uf);
   const stateName = stateInfo?.name ?? uf;
 
+  // 1. Revendas no próprio estado escolhido
   const exactMatches = allResellers.filter((r) => r.uf === uf);
   if (exactMatches.length > 0) {
     return {
@@ -185,7 +186,10 @@ export function findResellersForState(
     };
   }
 
-  const neighborUfs = stateInfo?.neighbors ?? [];
+  // 2. Sem revenda no estado: prioriza estados vizinhos (fronteira direta), ordenados por proximidade
+  const neighborUfs = [...(stateInfo?.neighbors ?? [])].sort(
+    (a, b) => getStateDistanceKm(uf, a) - getStateDistanceKm(uf, b)
+  );
   if (neighborUfs.length > 0) {
     const neighborMatches = neighborUfs.flatMap((nUf) =>
       allResellers.filter((r) => r.uf === nUf)
@@ -201,6 +205,37 @@ export function findResellersForState(
     }
   }
 
+  // 3. Sem revenda nos estados vizinhos: busca automaticamente o(s) estado(s) mais próximo(s) disponível(is)
+  const availableUfs = Array.from(new Set(allResellers.map((r) => r.uf)));
+  if (availableUfs.length > 0) {
+    const rankedUfs = availableUfs
+      .map((candidateUf) => ({
+        uf: candidateUf,
+        dist: getStateDistanceKm(uf, candidateUf),
+      }))
+      .sort((a, b) => a.dist - b.dist);
+
+    const minDist = rankedUfs[0].dist;
+    // Inclui o estado mais próximo disponível (e eventual segundo estado em distância equivalente, até +15%)
+    const closestUfs = rankedUfs
+      .filter((entry, idx) => idx === 0 || entry.dist <= minDist * 1.15)
+      .map((entry) => entry.uf);
+
+    const closestMatches = closestUfs.flatMap((cUf) =>
+      allResellers.filter((r) => r.uf === cUf)
+    );
+
+    if (closestMatches.length > 0) {
+      return {
+        kind: 'neighbors',
+        uf,
+        stateName,
+        items: closestMatches,
+      };
+    }
+  }
+
+  // 4. Fallback caso a base inteira esteja vazia
   return {
     kind: 'none',
     uf,
