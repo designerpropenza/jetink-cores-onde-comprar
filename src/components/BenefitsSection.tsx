@@ -88,8 +88,8 @@ export function BenefitsSection({ onScrollToForm }: BenefitsSectionProps) {
                 <span className="card-num" aria-hidden="true">03</span>
               </div>
               <p className="card-desc">
-                Como fazer o produto · A arte para a sua primeira confecção · Direcionamento de
-                precificação.
+                Como fazer o produto · O gabarito da arte para a sua primeira confecção ·
+                Direcionamento de precificação.
               </p>
             </div>
           </article>
