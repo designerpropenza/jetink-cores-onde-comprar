@@ -1,90 +1,124 @@
 {
-  "_nota": "Lista de exemplo para validação do fluxo. Substitua pelas revendas oficiais da ação ou configure NEXT_PUBLIC_REVENDAS_CSV_URL com sua planilha Google Sheets publicada em CSV (colunas: nome, cidade, uf, whatsapp, mapa_url).",
-  "atualizado_em": "2026-12-03",
+  "atualizado_em": "2026-12-15",
   "revendas": [
     {
-      "id": "rj-01",
-      "nome": "Revenda Oficial Jetink — Centro RJ",
-      "cidade": "Rio de Janeiro",
-      "uf": "RJ",
-      "whatsapp": "(21) 99715-2353"
+      "id": "pr-01",
+      "nome": "Empório Sublimação",
+      "cidade": "Curitiba",
+      "uf": "PR",
+      "whatsapp": ""
     },
     {
-      "id": "rj-02",
-      "nome": "Sublima Rio Distribuidora",
-      "cidade": "Niterói",
-      "uf": "RJ",
-      "whatsapp": "(21) 99715-2353"
+      "id": "pr-02",
+      "nome": "Imagem Sublimática",
+      "cidade": "Guarapuava",
+      "uf": "PR",
+      "whatsapp": ""
+    },
+    {
+      "id": "pr-03",
+      "nome": "LF Sublimação",
+      "cidade": "Cascavel",
+      "uf": "PR",
+      "whatsapp": ""
     },
     {
       "id": "sp-01",
-      "nome": "Jetink Partner — Brás Sublimação",
+      "nome": "Ponto da Sublimação",
       "cidade": "São Paulo",
       "uf": "SP",
-      "whatsapp": "(21) 99715-2353"
+      "whatsapp": ""
     },
     {
       "id": "sp-02",
-      "nome": "C.O.R.E.S Suprimentos Campinas",
-      "cidade": "Campinas",
+      "nome": "Mundo dos Acrílicos",
+      "cidade": "São Paulo",
       "uf": "SP",
-      "whatsapp": "(21) 99715-2353"
+      "whatsapp": ""
     },
     {
-      "id": "mg-01",
-      "nome": "Minas Sublimação & Tintas",
-      "cidade": "Belo Horizonte",
-      "uf": "MG",
-      "whatsapp": "(21) 99715-2353"
+      "id": "sp-03",
+      "nome": "Kaneclube",
+      "cidade": "São José dos Campos",
+      "uf": "SP",
+      "whatsapp": ""
     },
     {
-      "id": "pr-01",
-      "nome": "Paraná Transfer & Sublimação",
-      "cidade": "Curitiba",
-      "uf": "PR",
-      "whatsapp": "(21) 99715-2353"
+      "id": "sp-04",
+      "nome": "HF1",
+      "cidade": "Americana",
+      "uf": "SP",
+      "whatsapp": ""
     },
     {
       "id": "sc-01",
-      "nome": "Vale Sublimático Distribuidora",
-      "cidade": "Blumenau",
+      "nome": "Festas e Retratos",
+      "cidade": "São José",
       "uf": "SC",
-      "whatsapp": "(21) 99715-2353"
+      "whatsapp": ""
     },
     {
       "id": "rs-01",
-      "nome": "Sul Cores Suprimentos",
-      "cidade": "Porto Alegre",
+      "nome": "Move Sublimação",
+      "cidade": "Canoas",
       "uf": "RS",
-      "whatsapp": "(21) 99715-2353"
+      "whatsapp": ""
     },
     {
-      "id": "ba-01",
-      "nome": "Bahia Sublima Distribuidora",
-      "cidade": "Salvador",
-      "uf": "BA",
-      "whatsapp": "(21) 99715-2353"
+      "id": "al-01",
+      "nome": "Virtual Sublimação",
+      "cidade": "Maceió",
+      "uf": "AL",
+      "whatsapp": ""
     },
     {
-      "id": "pe-01",
-      "nome": "Nordeste Transfer & Tintas",
-      "cidade": "Recife",
-      "uf": "PE",
-      "whatsapp": "(21) 99715-2353"
+      "id": "rn-01",
+      "nome": "J Play Informática",
+      "cidade": "Natal",
+      "uf": "RN",
+      "whatsapp": ""
     },
     {
-      "id": "go-01",
-      "nome": "Cerrado Sublimação",
-      "cidade": "Goiânia",
-      "uf": "GO",
-      "whatsapp": "(21) 99715-2353"
+      "id": "ma-01",
+      "nome": "V. Maia Papéis",
+      "cidade": "São Luís",
+      "uf": "MA",
+      "whatsapp": ""
+    },
+    {
+      "id": "pb-01",
+      "nome": "Pacific Sublimação",
+      "cidade": "João Pessoa",
+      "uf": "PB",
+      "whatsapp": ""
+    },
+    {
+      "id": "se-01",
+      "nome": "Dr Transfer",
+      "cidade": "Aracaju",
+      "uf": "SE",
+      "whatsapp": ""
+    },
+    {
+      "id": "am-01",
+      "nome": "LM Graphics",
+      "cidade": "Manaus",
+      "uf": "AM",
+      "whatsapp": ""
+    },
+    {
+      "id": "ap-01",
+      "nome": "Inquadro - Macapá",
+      "cidade": "Macapá",
+      "uf": "AP",
+      "whatsapp": ""
     },
     {
       "id": "df-01",
-      "nome": "Capital Personalizados & Tintas",
-      "cidade": "Brasília",
+      "nome": "Lovi Brindes",
+      "cidade": "Gama",
       "uf": "DF",
-      "whatsapp": "(21) 99715-2353"
+      "whatsapp": ""
     }
   ]
 }
