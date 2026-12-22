@@ -532,6 +532,16 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                   {searchResult.items.map((revenda) => (
                     <article key={revenda.id} className="reseller-card">
                       <div className="reseller-meta">
+                        {revenda.imagem ? (
+                          <div className="reseller-logo-wrap">
+                            <img
+                              src={revenda.imagem}
+                              alt={`Logo ${revenda.nome}`}
+                              className="reseller-logo-img"
+                              loading="lazy"
+                            />
+                          </div>
+                        ) : null}
                         <h3 className="reseller-name">{revenda.nome}</h3>
                         <span className="reseller-location">
                           <svg
@@ -548,6 +558,9 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                             {revenda.cidade}/{revenda.uf}
                           </span>
                         </span>
+                        {revenda.endereco ? (
+                          <p className="reseller-address">{revenda.endereco}</p>
+                        ) : null}
                       </div>
 
                       <div className="reseller-actions">

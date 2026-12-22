@@ -28,9 +28,6 @@ const SITE_URL =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: '/',
-  },
   title: 'Onde Comprar | Necessaire C.O.R.E.S Jetink',
   description:
     'Na compra do kit de tintas Jetink em uma revenda participante, você leva a Necessaire C.O.R.E.S Jetink e libera aulas gravadas. Veja as revendas do seu estado.',
@@ -43,10 +40,6 @@ export const metadata: Metadata = {
     'sublimação',
   ],
   authors: [{ name: 'Jetink Special Liquids' }],
-  robots: {
-    index: true,
-    follow: true,
-  },
   icons: {
     icon: [
       { url: '/assets/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -90,10 +83,6 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${bricolage.variable} ${instrument.variable}`}>
       <body>
-        <a href="#dobra-form" className="skip-link">
-          Ir direto para o formulário de revendas
-        </a>
-
         {children}
 
         {/* Google Analytics 4 (ative definindo NEXT_PUBLIC_GA4_ID no build) */}

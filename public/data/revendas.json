@@ -1,11 +1,13 @@
 {
-  "atualizado_em": "2026-12-15",
+  "atualizado_em": "2026-12-22",
   "revendas": [
     {
       "id": "pr-01",
       "nome": "Empório Sublimação",
       "cidade": "Curitiba",
       "uf": "PR",
+      "endereco": "Rua Dr. Bley Zornig, 1443 - Boqueirão, Curitiba - PR, 81730-350",
+      "imagem": "/assets/revendas/pr-01.png",
       "whatsapp": ""
     },
     {
@@ -13,6 +15,8 @@
       "nome": "Imagem Sublimática",
       "cidade": "Guarapuava",
       "uf": "PR",
+      "endereco": "Rua Rui Barbosa, 608 - Boqueirão, Guarapuava - PR, 85020-540",
+      "imagem": "/assets/revendas/pr-02.png",
       "whatsapp": ""
     },
     {
@@ -20,6 +24,8 @@
       "nome": "LF Sublimação",
       "cidade": "Cascavel",
       "uf": "PR",
+      "endereco": "R. da Lapa, 1705 - Ciro Nardi, Cascavel - PR, 85819-740",
+      "imagem": "/assets/revendas/pr-03.png",
       "whatsapp": ""
     },
     {
@@ -27,6 +33,8 @@
       "nome": "Ponto da Sublimação",
       "cidade": "São Paulo",
       "uf": "SP",
+      "endereco": "Rua Bresser, 889 - Brás, São Paulo - SP, 03017-000",
+      "imagem": "/assets/revendas/sp-01.webp",
       "whatsapp": ""
     },
     {
@@ -34,6 +42,8 @@
       "nome": "Mundo dos Acrílicos",
       "cidade": "São Paulo",
       "uf": "SP",
+      "endereco": "Av. Antônio Estevão de Carvalho, 2723 - Cidade Patriarca, São Paulo - SP, 03540-200",
+      "imagem": "/assets/revendas/sp-02.png",
       "whatsapp": ""
     },
     {
@@ -41,6 +51,8 @@
       "nome": "Kaneclube",
       "cidade": "São José dos Campos",
       "uf": "SP",
+      "endereco": "Av. Cassiopeia, 235 - Jardim Satélite, São José dos Campos - SP, 12230-011",
+      "imagem": "/assets/revendas/sp-03.png",
       "whatsapp": ""
     },
     {
@@ -48,6 +60,8 @@
       "nome": "HF1",
       "cidade": "Americana",
       "uf": "SP",
+      "endereco": "Rua Celinda Antônia Quaino Santa Rosa, 193 - Jardim Luciane, Americana - SP, 13477-225",
+      "imagem": "/assets/revendas/sp-04.png",
       "whatsapp": ""
     },
     {
@@ -55,6 +69,8 @@
       "nome": "Festas e Retratos",
       "cidade": "São José",
       "uf": "SC",
+      "endereco": "Rua Álvaro Medeiros Santiago, 604 - Areias, São José - SC, 88113-600",
+      "imagem": "/assets/revendas/sc-01.png",
       "whatsapp": ""
     },
     {
@@ -62,6 +78,8 @@
       "nome": "Move Sublimação",
       "cidade": "Canoas",
       "uf": "RS",
+      "endereco": "R. Olávo Ferreira, 70 - Mal. Rondon, Canoas - RS, 92020-330",
+      "imagem": "/assets/revendas/rs-01.jpg",
       "whatsapp": ""
     },
     {
@@ -69,6 +87,8 @@
       "nome": "Virtual Sublimação",
       "cidade": "Maceió",
       "uf": "AL",
+      "endereco": "R. Barão de Alagoas, 52 - Sala 07 - Centro, Maceió - AL, 57020-210",
+      "imagem": "/assets/revendas/al-01.png",
       "whatsapp": ""
     },
     {
@@ -76,6 +96,8 @@
       "nome": "J Play Informática",
       "cidade": "Natal",
       "uf": "RN",
+      "endereco": "Rua dos Caicós, 1521 - Alecrim, Natal - RN, 59037-700",
+      "imagem": "/assets/revendas/rn-01.jpg",
       "whatsapp": ""
     },
     {
@@ -83,6 +105,8 @@
       "nome": "V. Maia Papéis",
       "cidade": "São Luís",
       "uf": "MA",
+      "endereco": "Av. Magalhães de Almeida, 80 - Loja 05 - Centro, São Luís - MA, 65015-250",
+      "imagem": "/assets/revendas/ma-01.png",
       "whatsapp": ""
     },
     {
@@ -90,6 +114,8 @@
       "nome": "Pacific Sublimação",
       "cidade": "João Pessoa",
       "uf": "PB",
+      "endereco": "R. Des. José Peregrino, 90 - Centro, João Pessoa - PB, 58013-500",
+      "imagem": "/assets/revendas/pb-01.jpeg",
       "whatsapp": ""
     },
     {
@@ -97,6 +123,8 @@
       "nome": "Dr Transfer",
       "cidade": "Aracaju",
       "uf": "SE",
+      "endereco": "Av. José Vicente de Almeida, 790 - Aruana, Aracaju - SE, 49000-560",
+      "imagem": "/assets/revendas/se-01.jpg",
       "whatsapp": ""
     },
     {
@@ -104,6 +132,8 @@
       "nome": "LM Graphics",
       "cidade": "Manaus",
       "uf": "AM",
+      "endereco": "Rua Partenon, 29 - Flores - Parque das Laranjeiras, Manaus - AM, 69058-340",
+      "imagem": "/assets/revendas/am-01.png",
       "whatsapp": ""
     },
     {
@@ -111,6 +141,8 @@
       "nome": "Inquadro - Macapá",
       "cidade": "Macapá",
       "uf": "AP",
+      "endereco": "Rua Cândido Mendes, 1471 - Central, Macapá - AP, 68900-100",
+      "imagem": "/assets/revendas/ap-01.png",
       "whatsapp": ""
     },
     {
@@ -118,6 +150,8 @@
       "nome": "Lovi Brindes",
       "cidade": "Gama",
       "uf": "DF",
+      "endereco": "SNO Q1 Feira Permanente, Setor Norte/Oeste Ala C Box 159/161 - Gama, Brasília - DF, 72430-120",
+      "imagem": "/assets/revendas/df-01.png",
       "whatsapp": ""
     }
   ]

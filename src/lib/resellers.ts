@@ -5,6 +5,8 @@ export interface Reseller {
   nome: string;
   cidade: string;
   uf: string;
+  endereco?: string;
+  imagem?: string;
   whatsapp: string;
   mapaUrl?: string;
 }
@@ -89,6 +91,8 @@ function parseResellersCsv(csvText: string): Reseller[] {
   const idxCidade = headers.findIndex((h) => h === 'cidade');
   const idxUf = headers.findIndex((h) => h === 'uf' || h === 'estado');
   const idxWhats = headers.findIndex((h) => h === 'whatsapp' || h === 'telefone');
+  const idxEndereco = headers.findIndex((h) => h === 'endereco' || h === 'logradouro');
+  const idxImagem = headers.findIndex((h) => h === 'imagem' || h === 'logo' || h === 'foto');
   const idxMapa = headers.findIndex((h) => h === 'mapa_url' || h === 'mapa' || h === 'maps');
 
   if (idxNome === -1 || idxCidade === -1 || idxUf === -1) return [];
@@ -100,6 +104,8 @@ function parseResellersCsv(csvText: string): Reseller[] {
     const cidade = cols[idxCidade]?.trim();
     const uf = cols[idxUf]?.trim().toUpperCase();
     const whatsapp = idxWhats >= 0 ? cols[idxWhats]?.trim() ?? '' : '';
+    const endereco = idxEndereco >= 0 ? cols[idxEndereco]?.trim() : undefined;
+    const imagem = idxImagem >= 0 ? cols[idxImagem]?.trim() : undefined;
     const mapaUrl = idxMapa >= 0 ? cols[idxMapa]?.trim() : undefined;
 
     if (!nome || !cidade || !uf) continue;
@@ -108,6 +114,8 @@ function parseResellersCsv(csvText: string): Reseller[] {
       nome,
       cidade,
       uf,
+      endereco: endereco || undefined,
+      imagem: imagem || undefined,
       whatsapp,
       mapaUrl: mapaUrl || undefined,
     });
@@ -255,7 +263,9 @@ export function buildResellerMapsUrl(reseller: Reseller): string {
   if (reseller.mapaUrl && reseller.mapaUrl.startsWith('http')) {
     return reseller.mapaUrl;
   }
-  const query = `${reseller.nome}, ${reseller.cidade} - ${reseller.uf}`;
+  const query = reseller.endereco
+    ? `${reseller.nome}, ${reseller.endereco}`
+    : `${reseller.nome}, ${reseller.cidade} - ${reseller.uf}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
