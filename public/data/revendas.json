@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-22",
+  "atualizado_em": "2026-12-23",
   "revendas": [
     {
       "id": "pr-01",
@@ -47,11 +47,38 @@
       "whatsapp": ""
     },
     {
+      "id": "sp-07",
+      "nome": "Mundo dos Acrílicos — São Vicente",
+      "cidade": "São Vicente",
+      "uf": "SP",
+      "endereco": "Av. Cap. Luiz Antônio Pimenta, 830 - Parque Bitaru, São Vicente - SP, 11330-200",
+      "imagem": "/assets/revendas/sp-02.png",
+      "whatsapp": ""
+    },
+    {
       "id": "sp-03",
-      "nome": "Kaneclube",
+      "nome": "Kaneclube — São José dos Campos",
       "cidade": "São José dos Campos",
       "uf": "SP",
       "endereco": "Av. Cassiopeia, 235 - Jardim Satélite, São José dos Campos - SP, 12230-011",
+      "imagem": "/assets/revendas/sp-03.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "sp-05",
+      "nome": "Guará Malhas - KaneClube",
+      "cidade": "Guaratinguetá",
+      "uf": "SP",
+      "endereco": "Rua Monsenhor Filippo, 406 - Centro, Guaratinguetá - SP, 12501-410",
+      "imagem": "/assets/revendas/sp-05.jpg",
+      "whatsapp": ""
+    },
+    {
+      "id": "sp-06",
+      "nome": "Kane Clube — Taubaté",
+      "cidade": "Taubaté",
+      "uf": "SP",
+      "endereco": "Rua Dr. Silva Barros, 326 - Centro, Taubaté - SP, 12080-300",
       "imagem": "/assets/revendas/sp-03.png",
       "whatsapp": ""
     },
@@ -65,6 +92,51 @@
       "whatsapp": ""
     },
     {
+      "id": "rj-01",
+      "nome": "Midias 2 Print — Centro",
+      "cidade": "Rio de Janeiro",
+      "uf": "RJ",
+      "endereco": "R. da Alfândega, 91 - Centro, Rio de Janeiro - RJ, 20070-003",
+      "imagem": "/assets/revendas/rj-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "rj-02",
+      "nome": "Midias 2 Print — Bangu",
+      "cidade": "Rio de Janeiro",
+      "uf": "RJ",
+      "endereco": "Rua Doze de Fevereiro, 357 - Loja 112 - Bangu, Rio de Janeiro - RJ, 21810-051",
+      "imagem": "/assets/revendas/rj-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "rj-03",
+      "nome": "Midias 2 Print — Nova Iguaçu",
+      "cidade": "Nova Iguaçu",
+      "uf": "RJ",
+      "endereco": "R. Professora Venina Correa Torres, 17 - Centro, Nova Iguaçu - RJ, 26221-200",
+      "imagem": "/assets/revendas/rj-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "rj-04",
+      "nome": "Midias 2 Print — Duque de Caxias",
+      "cidade": "Duque de Caxias",
+      "uf": "RJ",
+      "endereco": "R. Emília Nunes Costa, 353 - Vila Paula, Duque de Caxias - RJ, 25010-210",
+      "imagem": "/assets/revendas/rj-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "rj-05",
+      "nome": "Jardel Atacadão",
+      "cidade": "São Gonçalo",
+      "uf": "RJ",
+      "endereco": "R. Laureano Rosa, 180 - Alcântara, São Gonçalo - RJ, 24710-350",
+      "imagem": "/assets/revendas/rj-05.png",
+      "whatsapp": ""
+    },
+    {
       "id": "sc-01",
       "nome": "Festas e Retratos",
       "cidade": "São José",
@@ -75,10 +147,19 @@
     },
     {
       "id": "rs-01",
-      "nome": "Move Sublimação",
+      "nome": "Move Sublimação — Canoas",
       "cidade": "Canoas",
       "uf": "RS",
       "endereco": "R. Olávo Ferreira, 70 - Mal. Rondon, Canoas - RS, 92020-330",
+      "imagem": "/assets/revendas/rs-01.jpg",
+      "whatsapp": ""
+    },
+    {
+      "id": "rs-02",
+      "nome": "Move Sublimação — Porto Alegre",
+      "cidade": "Porto Alegre",
+      "uf": "RS",
+      "endereco": "Av. Pernambuco, 1674 - Navegantes, Porto Alegre - RS, 92240-003",
       "imagem": "/assets/revendas/rs-01.jpg",
       "whatsapp": ""
     },
@@ -128,12 +209,48 @@
       "whatsapp": ""
     },
     {
+      "id": "ce-01",
+      "nome": "Mega Mídia",
+      "cidade": "Fortaleza",
+      "uf": "CE",
+      "endereco": "Av. Eduardo Girão, 408 - Jardim América, Fortaleza - CE, 60020-351",
+      "imagem": "/assets/revendas/ce-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "ba-01",
+      "nome": "Lojas Mais Sublimação",
+      "cidade": "Feira de Santana",
+      "uf": "BA",
+      "endereco": "Av. Sampaio, 703 - Loja 05 - Centro, Feira de Santana - BA, 44001-465",
+      "imagem": "/assets/revendas/ba-01.png",
+      "whatsapp": ""
+    },
+    {
       "id": "am-01",
       "nome": "LM Graphics",
       "cidade": "Manaus",
       "uf": "AM",
       "endereco": "Rua Partenon, 29 - Flores - Parque das Laranjeiras, Manaus - AM, 69058-340",
       "imagem": "/assets/revendas/am-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "am-02",
+      "nome": "Sublitransfer",
+      "cidade": "Manaus",
+      "uf": "AM",
+      "endereco": "R. Bias Fortes, nº 05 A - Cidade Nova, Manaus - AM, 69099-009",
+      "imagem": "/assets/revendas/am-02.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "pa-01",
+      "nome": "Inquadro",
+      "cidade": "Ananindeua / Belém",
+      "uf": "PA",
+      "endereco": "Rua Treze de Maio, 33 - Campina, Belém - PA, 66013-080",
+      "imagem": "/assets/revendas/ap-01.png",
       "whatsapp": ""
     },
     {
@@ -152,6 +269,24 @@
       "uf": "DF",
       "endereco": "SNO Q1 Feira Permanente, Setor Norte/Oeste Ala C Box 159/161 - Gama, Brasília - DF, 72430-120",
       "imagem": "/assets/revendas/df-01.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "df-02",
+      "nome": "Gol Brindes",
+      "cidade": "Brasília",
+      "uf": "DF",
+      "endereco": "St. B Sul QSB 6 Loja 1B - Taguatinga Sul, Brasília - DF, 72015-560",
+      "imagem": "/assets/revendas/df-02.png",
+      "whatsapp": ""
+    },
+    {
+      "id": "mt-01",
+      "nome": "Criativa Brindes",
+      "cidade": "Cuiabá",
+      "uf": "MT",
+      "endereco": "Av. Ipiranga, 80 - Goiabeiras, Cuiabá - MT, 78020-810",
+      "imagem": "/assets/revendas/mt-01.png",
       "whatsapp": ""
     }
   ]
