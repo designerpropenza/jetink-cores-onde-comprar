@@ -14,15 +14,13 @@ import {
 } from '@/lib/resellers';
 import {
   clearStoredUnlock,
-  dispatchLeadToCrm,
+  enviarLead,
   formatBrazilPhone,
   isValidBrazilPhone,
   isValidEmail,
   readStoredUnlock,
-  readUtmParams,
   saveStoredUnlock,
-  trackLeadConversion,
-  type UtmParams,
+  trackWhatsAppClick,
 } from '@/lib/tracking';
 
 interface ResellerGateSectionProps {
@@ -37,51 +35,33 @@ interface FormErrors {
   consentimento?: string;
 }
 
-const DEFAULT_PRIVACY_URL =
-  process.env.NEXT_PUBLIC_PRIVACY_URL || 'https://jetink.com.br/politica-de-privacidade';
+const DEFAULT_PRIVACY_URL = '/politica-de-privacidade';
 
 export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [privacyUrl, setPrivacyUrl] = useState(DEFAULT_PRIVACY_URL);
+  const [privacyUrl] = useState(DEFAULT_PRIVACY_URL);
 
-  // Estado do formulário (exatamente 4 campos + consentimento LGPD)
+  // Estado do formulário (4 campos + honeypot + consentimento LGPD)
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [telefone, setTelefone] = useState('');
   const [estado, setEstado] = useState('');
+  const [website, setWebsite] = useState('');
   const [consentimento, setConsentimento] = useState(true);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
-  // UTMs capturadas em campos ocultos
-  const [utms, setUtms] = useState<UtmParams>({
-    utm_source: '',
-    utm_medium: '',
-    utm_campaign: '',
-    utm_term: '',
-    utm_content: '',
-    regiao: '',
-    referrer: 'direto',
-  });
-
   // Estado de desbloqueio: lista SÓ é carregada e exibida após envio do formulário
   const [unlocked, setUnlocked] = useState(false);
   const [unlockedUf, setUnlockedUf] = useState('');
-  const [unlockedName, setUnlockedName] = useState('');
   const [allResellers, setAllResellers] = useState<Reseller[]>([]);
   const [searchResult, setSearchResult] = useState<ResellerSearchResult | null>(null);
   const [loadingResellers, setLoadingResellers] = useState(false);
   const [changingState, setChangingState] = useState(false);
 
-  // Inicialização no cliente: UTMs, Política de Privacidade e restauração (ou ?reset=1)
+  // Inicialização no cliente: restauração do estado desbloqueado (ou ?reset=1)
   useEffect(() => {
-    setUtms(readUtmParams());
-
     if (typeof window !== 'undefined') {
-      if (window.JETINK_PRIVACY_URL) {
-        setPrivacyUrl(window.JETINK_PRIVACY_URL);
-      }
-
       const params = new URLSearchParams(window.location.search);
       if (params.get('reset') === '1') {
         clearStoredUnlock();
@@ -93,7 +73,6 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
     if (stored?.unlocked && stored.estado) {
       setUnlocked(true);
       setUnlockedUf(stored.estado);
-      setUnlockedName(stored.nome);
       setLoadingResellers(true);
       loadResellersAfterUnlock()
         .then((list) => {
@@ -146,24 +125,16 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
 
     setSubmitting(true);
 
-    const payload = {
+    // 1. Envia lead ao /api/lead/index.php (até 2,5s) e empurra lead_<form_id> no dataLayer
+    await enviarLead({
       nome: nome.trim(),
       email: email.trim(),
       telefone: telefone.trim(),
       estado,
-      consentimento: true,
-      origem_pagina: 'onde-comprar-necessaire-cores',
-      submitted_at: new Date().toISOString(),
-      ...utms,
-    };
+      website,
+    });
 
-    // 1. Dispara eventos Meta Pixel (Lead) e GA4 (generate_lead)
-    trackLeadConversion(payload);
-
-    // 2. Envia lead para planilha / CRM da Jetink
-    void dispatchLeadToCrm(payload);
-
-    // 3. Carrega e libera a lista de revendas SOMENTE após apertar o botão
+    // 2. Carrega e libera a lista de revendas SOMENTE após apertar o botão
     setLoadingResellers(true);
     const resellers = await loadResellersAfterUnlock();
     const result = findResellersForState(resellers, estado);
@@ -171,17 +142,15 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
     setAllResellers(resellers);
     setSearchResult(result);
     setUnlockedUf(estado);
-    setUnlockedName(nome.trim());
     setUnlocked(true);
     setSubmitting(false);
     setLoadingResellers(false);
 
-    // 4. Guarda o desbloqueio e o estado no navegador
+    // 3. Guarda apenas o desbloqueio e a UF (sem dado pessoal em localStorage)
     saveStoredUnlock({
       unlocked: true,
       estado,
-      nome: nome.trim(),
-      unlockedAt: payload.submitted_at,
+      unlockedAt: new Date().toISOString(),
     });
 
     sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -204,7 +173,6 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
     saveStoredUnlock({
       unlocked: true,
       estado: newUf,
-      nome: unlockedName,
       unlockedAt: new Date().toISOString(),
     });
   };
@@ -229,15 +197,6 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                 </div>
 
                 <form onSubmit={handleSubmit} noValidate autoComplete="on">
-                  {/* Campos ocultos de rastreamento UTM */}
-                  <input type="hidden" name="utm_source" value={utms.utm_source} />
-                  <input type="hidden" name="utm_medium" value={utms.utm_medium} />
-                  <input type="hidden" name="utm_campaign" value={utms.utm_campaign} />
-                  <input type="hidden" name="utm_term" value={utms.utm_term} />
-                  <input type="hidden" name="utm_content" value={utms.utm_content} />
-                  <input type="hidden" name="regiao" value={utms.regiao} />
-                  <input type="hidden" name="referrer" value={utms.referrer} />
-
                   {/* Campo 1: Nome */}
                   <div className={`input-group${errors.nome ? ' has-error' : ''}`}>
                     <label htmlFor="campo-nome" className="form-label">
@@ -364,6 +323,28 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                     </svg>
                   </button>
 
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '-9999px',
+                      width: '1px',
+                      height: '1px',
+                      overflow: 'hidden',
+                    }}
+                    aria-hidden="true"
+                  >
+                    <label htmlFor="campo-website">Não preencha este campo</label>
+                    <input
+                      id="campo-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
+
                   {/* Consentimento LGPD (checkbox discreto e visível) */}
                   <div
                     className={`input-group checkbox-group checkbox-below-btn${
@@ -386,7 +367,8 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                       />
                       <span className="custom-checkbox" aria-hidden="true" />
                       <span className="checkbox-text">
-                        Concordo em receber contato da Jetink sobre esta ação e aceito a{' '}
+                        Autorizo a Jetink Special Liquids a usar estes dados para responder ao meu
+                        pedido e declaro que li a{' '}
                         <a href={privacyUrl} target="_blank" rel="noopener noreferrer">
                           Política de Privacidade
                         </a>
@@ -520,6 +502,12 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                     className="btn btn-whatsapp"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackWhatsAppClick(
+                        'fallback_sem_revenda',
+                        buildJetinkFallbackWhatsAppUrl(searchResult.stateName)
+                      )
+                    }
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
@@ -569,6 +557,12 @@ export function ResellerGateSection({ preselectedUf }: ResellerGateSectionProps)
                           className="btn btn-whatsapp"
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() =>
+                            trackWhatsAppClick(
+                              `card_revenda_${revenda.id}`,
+                              buildResellerWhatsAppUrl(revenda)
+                            )
+                          }
                         >
                           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />

@@ -1,4 +1,4 @@
-name: Build React SSG & Deploy to Hostinger via FTP
+name: Build React SSG & Deploy to Hostinger
 
 on:
   push:
@@ -10,6 +10,7 @@ jobs:
   build-and-deploy:
     name: 🚀 Build React SSG & Deploy to Hostinger
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: 🚚 Checkout Repository
         uses: actions/checkout@v4
@@ -28,62 +29,121 @@ jobs:
       - name: 🏗️ Build React SSG (Static Export)
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://acaonecessaire2027.jetink.com.br' }}
-          NEXT_PUBLIC_WEBHOOK_URL: ${{ secrets.NEXT_PUBLIC_WEBHOOK_URL || vars.NEXT_PUBLIC_WEBHOOK_URL || '' }}
           NEXT_PUBLIC_REVENDAS_CSV_URL: ${{ secrets.NEXT_PUBLIC_REVENDAS_CSV_URL || vars.NEXT_PUBLIC_REVENDAS_CSV_URL || '' }}
-          NEXT_PUBLIC_PRIVACY_URL: ${{ vars.NEXT_PUBLIC_PRIVACY_URL || '' }}
-          NEXT_PUBLIC_GA4_ID: ${{ vars.NEXT_PUBLIC_GA4_ID || '' }}
-          NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID || '' }}
         run: npm run build
 
-      - name: 🔍 Check Hostinger FTP Credentials
-        id: check_ftp
+      - name: 🔐 Generate Tracking Config from Environment Secrets & Variables
         env:
-          FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
-          FTP_USER: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
-          FTP_PASS: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
+          GTM_ID: ${{ vars.GTM_ID || 'GTM-XXXXXXX' }}
+          META_PIXEL_ID: ${{ vars.META_PIXEL_ID || '' }}
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID || '' }}
+          META_CAPI_TOKEN: ${{ secrets.META_CAPI_TOKEN }}
+          META_TEST_EVENT_CODE: ${{ vars.META_TEST_EVENT_CODE || secrets.META_TEST_EVENT_CODE }}
+          N8N_WEBHOOK_URL: ${{ vars.N8N_WEBHOOK_URL || secrets.N8N_WEBHOOK_URL }}
+          N8N_SEGREDO: ${{ secrets.N8N_SEGREDO || vars.N8N_SEGREDO }}
+          CHAVE_SAUDE: ${{ secrets.CHAVE_SAUDE || vars.CHAVE_SAUDE }}
+          ENDPOINT_DIR: 'jt'
+          COOKIE_SIGLA: 'jt'
+          COOKIE_DOMINIO: ${{ vars.COOKIE_DOMINIO || '' }}
+          COOKIE_PRIVACIDADE: 'jetink_privacidade'
+          PRIVACIDADE_VERSAO: '2026-12-30'
+          CATEGORIA_CONTEUDO: 'lp'
+          ORIGENS_PERMITIDAS: ${{ vars.ORIGENS_PERMITIDAS || '' }}
+          FORM_ID: 'onde_comprar'
+          FORM_NAME: ${{ vars.FORM_NAME || 'Onde Comprar Necessaire CORES' }}
+          WHATSAPP_NUMERO: '5521997152353'
+          GOOGLE_CUSTOMER_ID: ${{ vars.GOOGLE_CUSTOMER_ID || '' }}
+          GOOGLE_LOGIN_CUSTOMER_ID: ${{ vars.GOOGLE_LOGIN_CUSTOMER_ID || '' }}
+          GOOGLE_ACAO_LEAD: ${{ vars.GOOGLE_ACAO_LEAD || '' }}
+          GOOGLE_ACAO_WHATSAPP: ${{ vars.GOOGLE_ACAO_WHATSAPP || '' }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+        run: node scripts/generate-tracking-config.cjs
+
+      - name: 🔍 Detect deploy mode (SSH vs FTP)
+        id: deploy_mode
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          if [ -n "$FTP_HOST" ] && [ -n "$FTP_USER" ] && [ -n "$FTP_PASS" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$SSH_USER" ]; then
+            echo "use_ssh=true" >> "$GITHUB_OUTPUT"
           else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Build SSG concluído! Adicione os segredos FTP_HOST, FTP_USER e FTP_PASS em Settings > Secrets and variables > Actions para ativar o deploy automático na Hostinger."
+            echo "use_ssh=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: 🧹 Prepare Hostinger Subdomain Root
-        if: steps.check_ftp.outputs.configured == 'true'
+      - name: 🚀 Deploy site & tracking config via SSH
+        if: steps.deploy_mode.outputs.use_ssh == 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || secrets.FTP_SERVER || secrets.FTP_HOST }}
+          SSH_PORT: '65002'
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_TRACKING_DIR: ${{ vars.SSH_TRACKING_DIR || 'domains/acaonecessaire2027.jetink.com.br' }}
+        run: |
+          SSH_OPTS="-p ${SSH_PORT} -o StrictHostKeyChecking=no -o ConnectTimeout=30"
+          SCP_OPTS="-P ${SSH_PORT} -o StrictHostKeyChecking=no -o ConnectTimeout=30"
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger_key
+          chmod 600 ~/.ssh/hostinger_key
+          SSH_CMD="ssh -i ~/.ssh/hostinger_key ${SSH_OPTS}"
+          SCP_CMD="scp -i ~/.ssh/hostinger_key ${SCP_OPTS}"
+          RSYNC_RSH="ssh -i ~/.ssh/hostinger_key ${SSH_OPTS}"
+
+          SSH_TRACKING_DIR="$(printf '%s' "$SSH_TRACKING_DIR" | sed 's/^[[:space:]\/]*//;s/[[:space:]\/]*$//')"
+          if [ -z "$SSH_TRACKING_DIR" ]; then
+            SSH_TRACKING_DIR="domains/acaonecessaire2027.jetink.com.br"
+          fi
+
+          PUBLIC_PATH="${SSH_TRACKING_DIR}/public_html"
+          $SSH_CMD "${SSH_USER}@${SSH_HOST}" "mkdir -p ~/'${PUBLIC_PATH}' ~/'${SSH_TRACKING_DIR}'"
+
+          rsync -az --delete \
+            -e "$RSYNC_RSH" \
+            --exclude='.git*' \
+            --exclude='*.sqlite*' \
+            --exclude='leads-pendentes.jsonl' \
+            --exclude='.env*' \
+            --exclude='rastreio-config.php' \
+            --exclude='google-sa.json' \
+            --exclude='rt-google-token.json' \
+            --exclude='default.php' \
+            ./out/ "${SSH_USER}@${SSH_HOST}:~/${PUBLIC_PATH}/"
+
+          $SCP_CMD "build/tracking-config/rastreio-config.php" "${SSH_USER}@${SSH_HOST}:~/${SSH_TRACKING_DIR}/rastreio-config.php"
+          if [ -f "build/tracking-config/google-sa.json" ]; then
+            $SCP_CMD "build/tracking-config/google-sa.json" "${SSH_USER}@${SSH_HOST}:~/${SSH_TRACKING_DIR}/google-sa.json"
+          fi
+
+          $SSH_CMD "${SSH_USER}@${SSH_HOST}" "rm -f ~/${PUBLIC_PATH}/rastreio-config.php ~/${PUBLIC_PATH}/google-sa.json ~/${PUBLIC_PATH}/rt-google-token.json ~/${PUBLIC_PATH}/default.php ~/${PUBLIC_PATH}/default.html"
+          echo "✓ Site em ~/${PUBLIC_PATH}/ e rastreio-config.php salvo fora da pasta pública em ~/${SSH_TRACKING_DIR}/"
+
+      - name: 🧹 Prepare Hostinger Subdomain Root (FTP fallback)
+        if: steps.deploy_mode.outputs.use_ssh != 'true'
         env:
           FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
           FTP_PASS: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
         run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASS" ]; then
+            echo "::notice::FTP não configurado; pulando."
+            exit 0
+          fi
           python3 -c "
-          import ftplib
-          import os
-
-          host = os.environ['FTP_HOST']
-          user = os.environ['FTP_USER']
-          passwd = os.environ['FTP_PASS']
-
-          print(f'Connecting to {host}...')
-          ftp = ftplib.FTP(host)
-          ftp.login(user, passwd)
+          import ftplib, os
+          ftp = ftplib.FTP(os.environ['FTP_HOST'])
+          ftp.login(os.environ['FTP_USER'], os.environ['FTP_PASS'])
           ftp.cwd('/')
-          items = ftp.nlst()
-
           for target in ['default.php', 'default.html']:
-              if target in items or f'/{target}' in items:
-                  try:
-                      ftp.delete(target)
-                      print(f'Removed {target} successfully!')
-                  except Exception as e:
-                      print(f'Could not delete {target}:', e)
-
+              try:
+                  ftp.delete(target)
+              except Exception:
+                  pass
           ftp.quit()
           "
 
-      - name: 📂 Sync SSG ./out/ via FTP
-        if: steps.check_ftp.outputs.configured == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: 📂 Sync SSG ./out/ via FTP (fallback)
+        if: steps.deploy_mode.outputs.use_ssh != 'true' && (secrets.FTP_HOST != '' || secrets.FTP_SERVER != '')
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
@@ -96,3 +156,29 @@ jobs:
             **/.git*
             **/.git*/**
             .DS_Store
+
+      - name: 🔒 Upload rastreio-config.php fora da pasta pública via FTP (fallback)
+        if: steps.deploy_mode.outputs.use_ssh != 'true' && (secrets.FTP_HOST != '' || secrets.FTP_SERVER != '')
+        env:
+          FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
+        run: |
+          curl -sS --ssl-reqd --ftp-create-dirs \
+            -T build/tracking-config/rastreio-config.php \
+            -u "${FTP_USER}:${FTP_PASS}" \
+            "ftp://${FTP_HOST}/../rastreio-config.php" || \
+          curl -sS --ftp-create-dirs \
+            -T build/tracking-config/rastreio-config.php \
+            -u "${FTP_USER}:${FTP_PASS}" \
+            "ftp://${FTP_HOST}/rastreio-config.php"
+          if [ -f "build/tracking-config/google-sa.json" ]; then
+            curl -sS --ssl-reqd --ftp-create-dirs \
+              -T build/tracking-config/google-sa.json \
+              -u "${FTP_USER}:${FTP_PASS}" \
+              "ftp://${FTP_HOST}/../google-sa.json" || \
+            curl -sS --ftp-create-dirs \
+              -T build/tracking-config/google-sa.json \
+              -u "${FTP_USER}:${FTP_PASS}" \
+              "ftp://${FTP_HOST}/google-sa.json"
+          fi

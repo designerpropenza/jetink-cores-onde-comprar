@@ -4,62 +4,137 @@ export interface UtmParams {
   utm_campaign: string;
   utm_term: string;
   utm_content: string;
-  regiao: string;
+  gclid: string;
+  gbraid: string;
+  wbraid: string;
+  fbclid: string;
+  landing_page: string;
   referrer: string;
-}
-
-export interface LeadSubmissionPayload extends UtmParams {
-  nome: string;
-  email: string;
-  telefone: string;
-  estado: string;
-  consentimento: boolean;
-  origem_pagina: string;
-  submitted_at: string;
 }
 
 export interface StoredUnlockState {
   unlocked: boolean;
   estado: string;
-  nome: string;
   unlockedAt: string;
 }
 
-const UNLOCK_STORAGE_KEY = 'jetink_onde_comprar_unlock_v2';
+export interface TrackingConfig {
+  endpointDir?: string;
+  cookieSigla?: string;
+  cookiePrivacidade?: string;
+  cookieDominio?: string;
+  formId?: string;
+  formName?: string;
+  whatsappNumero?: string;
+}
+
+declare global {
+  interface Window {
+    dataLayer?: Array<Record<string, unknown>>;
+    __TRACKING_CONFIG__?: TrackingConfig;
+  }
+}
+
+const UNLOCK_STORAGE_KEY = 'jetink_onde_comprar_unlock_v3';
+const TRACKING_PARAMS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'gclid',
+  'gbraid',
+  'wbraid',
+  'fbclid',
+] as const;
+
+export function getTrackingConfig(): TrackingConfig {
+  if (typeof window !== 'undefined' && window.__TRACKING_CONFIG__) {
+    return window.__TRACKING_CONFIG__;
+  }
+  return {
+    endpointDir: 'jt',
+    cookieSigla: 'jt',
+    cookiePrivacidade: 'jetink_privacidade',
+    cookieDominio: '.jetink.com.br',
+    formId: 'onde_comprar',
+    formName: 'Onde Comprar Necessaire CORES',
+    whatsappNumero: '5521997152353',
+  };
+}
+
+export function lerCookie(nome: string): string {
+  if (typeof document === 'undefined') return '';
+  const escaped = nome.replace(/[.$?*|{}()[\]\\/+^]/g, '\\$&');
+  const m = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+function gravarCookie(nome: string, valor: string, dias: number): void {
+  if (typeof document === 'undefined') return;
+  const cfg = getTrackingConfig();
+  const exp = new Date(Date.now() + dias * 864e5).toUTCString();
+  const domain =
+    cfg.cookieDominio && window.location.hostname.endsWith(cfg.cookieDominio.replace(/^\./, ''))
+      ? `; domain=${cfg.cookieDominio}`
+      : '';
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${nome}=${encodeURIComponent(valor)}; expires=${exp}; path=/${domain}; SameSite=Lax${secure}`;
+}
+
+export function lerOrigem(): Partial<UtmParams> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const cfg = getTrackingConfig();
+    const cookieName = `${cfg.cookieSigla || 'jt'}_origem`;
+    const v = lerCookie(cookieName);
+    return v ? (JSON.parse(decodeURIComponent(escape(atob(v)))) as Partial<UtmParams>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function capturarOrigem(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const novos: Record<string, string> = {};
+    TRACKING_PARAMS.forEach((p) => {
+      const val = q.get(p);
+      if (val) novos[p] = val.slice(0, 300);
+    });
+    const atual = lerOrigem();
+    if (Object.keys(novos).length > 0 || !atual.landing_page) {
+      const dados = {
+        ...novos,
+        landing_page: window.location.href.split('#')[0].slice(0, 500),
+        referrer: (document.referrer || '').slice(0, 500),
+        ts: new Date().toISOString(),
+      };
+      const cfg = getTrackingConfig();
+      const cookieName = `${cfg.cookieSigla || 'jt'}_origem`;
+      gravarCookie(cookieName, btoa(unescape(encodeURIComponent(JSON.stringify(dados)))), 90);
+    }
+  } catch {
+    // Nunca quebra a página
+  }
+}
+
+export function pushDataLayer(payload: Record<string, unknown>): void {
+  if (typeof window === 'undefined') return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(payload);
+}
 
 export function clearStoredUnlock(): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(UNLOCK_STORAGE_KEY);
+    window.localStorage.removeItem('jetink_onde_comprar_unlock_v2');
     window.localStorage.removeItem('jetink_onde_comprar_unlock_v1');
   } catch {
     // Ignora
   }
-}
-
-export function readUtmParams(): UtmParams {
-  if (typeof window === 'undefined') {
-    return {
-      utm_source: '',
-      utm_medium: '',
-      utm_campaign: '',
-      utm_term: '',
-      utm_content: '',
-      regiao: '',
-      referrer: 'direto',
-    };
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  return {
-    utm_source: params.get('utm_source') ?? '',
-    utm_medium: params.get('utm_medium') ?? '',
-    utm_campaign: params.get('utm_campaign') ?? '',
-    utm_term: params.get('utm_term') ?? '',
-    utm_content: params.get('utm_content') ?? '',
-    regiao: params.get('regiao') ?? params.get('uf') ?? '',
-    referrer: document.referrer || 'direto',
-  };
 }
 
 export function formatBrazilPhone(raw: string): string {
@@ -91,6 +166,10 @@ export function isValidBrazilPhone(value: string): boolean {
 export function readStoredUnlock(): StoredUnlockState | null {
   if (typeof window === 'undefined') return null;
   try {
+    // Remove legado que armazenava nome em localStorage
+    window.localStorage.removeItem('jetink_onde_comprar_unlock_v2');
+    window.localStorage.removeItem('jetink_onde_comprar_unlock_v1');
+
     const raw = window.localStorage.getItem(UNLOCK_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredUnlockState>;
@@ -98,8 +177,8 @@ export function readStoredUnlock(): StoredUnlockState | null {
       return {
         unlocked: true,
         estado: parsed.estado.toUpperCase(),
-        nome: typeof parsed.nome === 'string' ? parsed.nome : '',
-        unlockedAt: typeof parsed.unlockedAt === 'string' ? parsed.unlockedAt : new Date().toISOString(),
+        unlockedAt:
+          typeof parsed.unlockedAt === 'string' ? parsed.unlockedAt : new Date().toISOString(),
       };
     }
     return null;
@@ -117,54 +196,128 @@ export function saveStoredUnlock(state: StoredUnlockState): void {
   }
 }
 
-export function trackLeadConversion(payload: LeadSubmissionPayload): void {
-  if (typeof window === 'undefined') return;
-
-  // Meta Pixel: evento padrão Lead
-  if (typeof window.fbq === 'function') {
-    window.fbq('track', 'Lead', {
-      content_name: 'Onde Comprar - Necessaire C.O.R.E.S Jetink',
-      content_category: 'Revendas Participantes',
-      region: payload.estado,
-      utm_source: payload.utm_source || undefined,
-      utm_campaign: payload.utm_campaign || undefined,
-    });
-  }
-
-  // Google Analytics 4: evento padrão generate_lead
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', 'generate_lead', {
-      event_category: 'Onde Comprar',
-      event_label: 'Necessaire C.O.R.E.S Jetink',
-      lead_state: payload.estado,
-      utm_source: payload.utm_source || '(direct)',
-      utm_medium: payload.utm_medium || '(none)',
-      utm_campaign: payload.utm_campaign || '(not set)',
-    });
-  }
+function getAnunciosConsent(): 0 | 1 {
+  const cfg = getTrackingConfig();
+  const v = lerCookie(cfg.cookiePrivacidade || 'jetink_privacidade');
+  return /anuncios=0/.test(v) ? 0 : 1;
 }
 
-export async function dispatchLeadToCrm(payload: LeadSubmissionPayload): Promise<boolean> {
-  if (typeof window === 'undefined') return false;
+function getGaClientId(): string {
+  const ga = lerCookie('_ga');
+  const parts = ga.split('.');
+  return parts.length >= 4 ? `${parts[2]}.${parts[3]}` : '';
+}
 
-  const webhookUrl =
-    window.JETINK_WEBHOOK_URL || process.env.NEXT_PUBLIC_WEBHOOK_URL || '';
+function splitName(fullName: string): { nome: string; sobrenome: string } {
+  const parts = fullName.trim().split(/\s+/);
+  return {
+    nome: parts[0] || '',
+    sobrenome: parts.slice(1).join(' '),
+  };
+}
 
-  if (!webhookUrl) {
-    return false;
-  }
+export interface LeadFormInput {
+  nome: string;
+  email: string;
+  telefone: string;
+  estado: string;
+  website?: string;
+}
 
+export async function enviarLead(input: LeadFormInput): Promise<{ lead_id: string; event_id: string }> {
+  const cfg = getTrackingConfig();
+  const formId = cfg.formId || 'onde_comprar';
+  const formName = cfg.formName || 'Onde Comprar Necessaire CORES';
+  const origem = lerOrigem();
+  const anuncios = getAnunciosConsent();
+  const telefoneDigits = input.telefone.replace(/\D/g, '');
+  const { nome, sobrenome } = splitName(input.nome);
+
+  const body: Record<string, unknown> = {
+    form_id: formId,
+    form_name: formName,
+    nome_completo: input.nome.trim(),
+    nome,
+    sobrenome,
+    email: input.email.trim(),
+    telefone: telefoneDigits,
+    estado: input.estado.trim().toUpperCase(),
+    website: input.website || '',
+    page_url: window.location.href.split('#')[0],
+    landing_page: origem.landing_page || '',
+    referrer: origem.referrer || document.referrer || '',
+    origem_site: window.location.hostname,
+    utm_source: origem.utm_source || '',
+    utm_medium: origem.utm_medium || '',
+    utm_campaign: origem.utm_campaign || '',
+    utm_term: origem.utm_term || '',
+    utm_content: origem.utm_content || '',
+    gclid: origem.gclid || '',
+    gbraid: origem.gbraid || '',
+    wbraid: origem.wbraid || '',
+    fbclid: origem.fbclid || '',
+    fbp: anuncios ? lerCookie('_fbp') : '',
+    fbc: anuncios ? lerCookie('_fbc') : '',
+    external_id: anuncios ? lerCookie('_rt_eid') : '',
+    ga_client_id: getGaClientId(),
+    anuncios,
+  };
+
+  let leadId = '';
   try {
-    await fetch(webhookUrl, {
+    const req: Promise<{ lead_id?: string }> = fetch('/api/lead/index.php', {
       method: 'POST',
-      mode: 'no-cors',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-    return true;
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'same-origin',
+      keepalive: true,
+    }).then((r) =>
+      r.ok ? (r.json() as Promise<{ lead_id?: string }>) : Promise.resolve<{ lead_id?: string }>({})
+    );
+
+    const timeout = new Promise<{ lead_id?: string }>((resolve) =>
+      setTimeout(() => resolve({}), 2500)
+    );
+    const res = await Promise.race([req, timeout]);
+    if (res && typeof res.lead_id === 'string') {
+      leadId = res.lead_id;
+    }
   } catch {
-    return false;
+    // Fallback silencioso: não trava a liberação das revendas
   }
+
+  if (!leadId) {
+    leadId = `local_${Date.now().toString(36)}`;
+  }
+
+  const eventId = `lead_${leadId}`;
+
+  pushDataLayer({
+    event: `lead_${formId}`,
+    lead_id: leadId,
+    event_id: eventId,
+    form_id: formId,
+    form_name: formName,
+    nome_completo: input.nome.trim(),
+    nome,
+    sobrenome,
+    email: input.email.trim(),
+    telefone: telefoneDigits,
+    estado: input.estado.trim().toUpperCase(),
+    utm_source: origem.utm_source || '',
+    utm_medium: origem.utm_medium || '',
+    utm_campaign: origem.utm_campaign || '',
+    utm_term: origem.utm_term || '',
+    utm_content: origem.utm_content || '',
+  });
+
+  return { lead_id: leadId, event_id: eventId };
+}
+
+export function trackWhatsAppClick(cta: string, href: string): void {
+  pushDataLayer({
+    event: 'clique_whatsapp',
+    cta,
+    href,
+  });
 }

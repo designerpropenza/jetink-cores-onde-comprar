@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
-import Script from 'next/script';
+import { AvisoPrivacidade } from '@/components/AvisoPrivacidade';
+import { TrackingInit } from '@/components/TrackingInit';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -72,8 +73,15 @@ export const metadata: Metadata = {
   },
 };
 
-const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || '';
-const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || '';
+const GTM_SNIPPET = `(function (w, d, s, l, i) {
+  if (!i || i === 'XXXXXXX' || /^__GTM_/.test(i)) return;
+  w[l] = w[l] || [];
+  w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  var f = d.getElementsByTagName(s)[0], j = d.createElement(s);
+  j.async = true;
+  j.src = '/jt/l.php?c=' + i;
+  f.parentNode.insertBefore(j, f);
+})(window, document, 'script', 'dataLayer', '__GTM_CODE__');`;
 
 export default function RootLayout({
   children,
@@ -82,40 +90,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`${bricolage.variable} ${instrument.variable}`}>
+      <head>
+        <script src="/assets/tracking-env.js" />
+        <script dangerouslySetInnerHTML={{ __html: GTM_SNIPPET }} />
+      </head>
       <body>
+        <TrackingInit />
         {children}
-
-        {/* Google Analytics 4 (ative definindo NEXT_PUBLIC_GA4_ID no build) */}
-        {GA4_ID ? (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA4_ID}');`}
-            </Script>
-          </>
-        ) : null}
-
-        {/* Meta Pixel (ative definindo NEXT_PUBLIC_META_PIXEL_ID no build) */}
-        {META_PIXEL_ID ? (
-          <Script id="meta-pixel-init" strategy="afterInteractive">
-            {`!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${META_PIXEL_ID}');
-fbq('track', 'PageView');`}
-          </Script>
-        ) : null}
+        <AvisoPrivacidade />
       </body>
     </html>
   );
