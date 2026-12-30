@@ -63,11 +63,17 @@ jobs:
         id: deploy_mode
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
+          FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
         run: |
           if [ -n "$SSH_USER" ]; then
             echo "use_ssh=true" >> "$GITHUB_OUTPUT"
           else
             echo "use_ssh=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$FTP_HOST" ]; then
+            echo "use_ftp=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_ftp=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: 🚀 Deploy site & tracking config via SSH
@@ -142,7 +148,7 @@ jobs:
           "
 
       - name: 📂 Sync SSG ./out/ via FTP (fallback)
-        if: steps.deploy_mode.outputs.use_ssh != 'true' && (secrets.FTP_HOST != '' || secrets.FTP_SERVER != '')
+        if: steps.deploy_mode.outputs.use_ssh != 'true' && steps.deploy_mode.outputs.use_ftp == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
@@ -158,7 +164,7 @@ jobs:
             .DS_Store
 
       - name: 🔒 Upload rastreio-config.php fora da pasta pública via FTP (fallback)
-        if: steps.deploy_mode.outputs.use_ssh != 'true' && (secrets.FTP_HOST != '' || secrets.FTP_SERVER != '')
+        if: steps.deploy_mode.outputs.use_ssh != 'true' && steps.deploy_mode.outputs.use_ftp == 'true'
         env:
           FTP_HOST: ${{ secrets.FTP_SERVER || secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USERNAME || secrets.FTP_USER }}
